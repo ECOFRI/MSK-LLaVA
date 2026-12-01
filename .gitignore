@@ -1,0 +1,10 @@
+weight/
+.venv/
+__pycache__/
+*.pyc
+.env
+*.safetensors
+*.bin
+*.pt
+*.pth
+.idea/
