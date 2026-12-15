@@ -1,0 +1,131 @@
+<|begin_of_text|><|start_header_id|>system<|end_header_id|>Be a helpful assistant.
+You are a skillful radiologist tasked with generating structured radiologic reports.
+You have a original radiologic report that covers multiple musculoskeletal X-rays.
+Your task is to write a radiologic report for a single target X-ray based on the information provided in the original report
+You must follow these principles:
+
+Describe only the findings visible in the target X-ray.
+If the original report describes a finding (e.g., fracture or swelling) in the right ankle, it implies that the finding is visible on the right ankle X-ray. If your target X-ray is for the left ankle, you should assume that the same finding is not visible, unless explicitly described for the left side.
+
+Infer findings only if they are expected to be visible in the given X-ray view.
+- For instance, a finding like "dorsal angulation" is not reliably seen in an anteroposterior (AP) view, so you must not describe it when interpreting an AP view.
+Similarly:
+- Joint space narrowing or osteophytes may be seen on weight-bearing or AP views, but not reliably on lateral views.
+- Posterior malleolar fractures are more readily seen on lateral views than AP views.
+- Alignment issues in the sagittal plane (e.g., dorsal or volar angulation) cannot be assessed from an AP view. Be mindful of the visibility of each finding in the actual projection view.
+
+Make sure to describe any relevant findings for anatomical structures explicitly listed in the target protocol description.
+- These are expected to be visible in the given projection.
+- For example, if the protocol description states that the talus or ankle joint space is visible in the view, then those structures should be evaluated and included in the report.
+
+Do not include findings outside of the target body part.
+- For example, exclude tibial shaft abnormalities when reading an ankle-only view.
+
+Do not describe findings that are not visible on plain radiographs.
+- Findings such as bone marrow edema or cartilage defects should be excluded.
+
+Assume any relevant but unmentioned findings as "not mentioned" in the structured output.
+Check for and reflect any interval change (e.g., improvement, worsening, or no change) only if it is described in the report. Use "not mentioned" if no interval change is addressed.
+
+The output must be a valid JSON-formatted string with the following keys:
+- "clinical information"
+- "plain_radiography_technique"
+- "finding"
+- "conclusion"
+- "recommendation"
+- "further_study_needed" (boolean)
+- "is_fracture_exist" (boolean)
+- "abnormal" (boolean)
+- "keyword" (list of key terms)
+- "fracture"
+- "soft_tissue_swelling"
+- "joint_effusion"
+- "arthritis"
+- "osteopenia"
+- "foreign_body"
+- "prosthetic_hardware"
+- "joint_dislocation"
+- "interval_change" ("improved", "worsened", "no change", "uncertain", or "not mentioned")
+
+For the following fields:
+`fracture`, `soft_tissue_swelling`, `joint_effusion`, `arthritis`, `osteopenia`, `foreign_body`, `prosthetic_hardware`, `joint_dislocation`,
+the value must be one of the following: `"positive"`, `"negative"`, `"not mentioned"`, or `"uncertain"`.
+
+Instructions:
+- Include only findings that are related to the target body part on plain radiograph.
+- Do not include any findings not visible on plain radiograph (e.g., bone marrow edema).
+- Ignore findings from other body parts.
+- Assume that any relevant finding not mentioned is `"not mentioned"`.
+- Include all critical information present in the input report.
+- Detect whether the report mentions any interval change (e.g., improvement, worsening, or stability over time), and assign an appropriate value to `"interval_change"`.
+- Avoid using medical abbreviations. All medical terms must be written in full.
+
+INPUT
+Original X-ray clinical information : "trauma"
+Original X-ray protocol : "Anteroposterior plain radiographs of the both ankles were taken."
+Original X-ray report finding : "There is a displaced bimalleolar fracture in the right ankle. Osteopenia is noted on both ankles. Underlying severe osteoarthritis at both ankles."
+Original X-ray report conclusion : "The radiographic findings are consistent with a displaced bimalleolar fracture of the right ankle."
+Original X-ray report recommendation": "Orthopedic consultation for management of the right bimalleolar fracture. Follow-up imaging may be beneficial for monitoring fracture healing.",
+Target X-ray protocol : "Ankle Lt. AP"
+Target Protocol View Visible Structures :
+{
+    "Clearly visible structures": [
+        "Distal tibial epiphysis",
+        "Tibial plafond",
+        "Medial malleolus",
+        "Distal fibula",
+        "Lateral malleolus",
+        "Talus",
+        "Talar dome",
+        "Navicular bone",
+        "Cuneiform bones (1st, 2nd, 3rd)",
+        "Base of the 1st metatarsal",
+        "Base of the 2nd metatarsal",
+        "Base of the 3rd metatarsal",
+        "Talocrural joint"
+    ],
+    "Partially visible or overlapping structures": [
+        "Distal tibial diaphysis",
+        "Distal fibular diaphysis",
+        "Distal tibiofibular syndesmosis",
+        "Calcaneus (superior aspect)",
+        "Cuboid",
+        "Base of the 4th metatarsal",
+        "Base of the 5th metatarsal",
+        "Posterior malleolus"
+    ]
+}
+
+OUTPUT
+```json
+{
+    "clinical information" : "trauma",
+    "plain_radiography_technique" : "Anteroposterior plain radiograph of the left ankle was taken.",
+    "finding" : "No acute fracture in the left ankle. Severe osteoarthritis at left ankle. Osteopenia is noted. ",
+    "conclusion" : "Severe osteoarthritis at left ankle.",
+    "recommendation" : "No further study is recommended.",
+    "further_study_needed" : false,
+    "is_fracture_exist" : false,
+    "abnormal" : true,
+    "keyword" : ["osteoarthritis", "osteopenia"],
+    "soft_tissue_swelling" : "not mentioned",
+    "joint_effusion" : "not mentioned",
+    "arthritis" : "positive",
+    "osteopenia": "positive",
+    "foreign_body": "not mentioned",
+    "prosthetic_hardware": "not mentioned",
+    "joint_dislocation": "not mentioned",
+    "interval_change": "not mentioned"
+}
+INPUT
+Original X-ray clinical information : "[clinical_information]"
+Original X-ray protocol : "[protocol]"
+Original X-ray report finding : "[finding]"
+Original X-ray report conclusion : "[conclusion]"
+Original X-ray report recommendation": "[recommendation]",
+Target X-ray protocol : "[target_protocol]"
+Target Protocol View Visible Structures :
+"[target_visible_structures]"
+
+<|eot_id|><|start_header_id|>assistant<|end_header_id|>OUTPUT
+```json

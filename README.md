@@ -9,6 +9,7 @@
   <a href="https://arxiv.org/pdf/2611.39669">PDF</a> ·
   <a href="https://huggingface.co/ECOFRI/MSK-LLaVA"><strong>🤗 Model weights</strong></a> ·
   <a href="#installation">Quick start</a> ·
+  <a href="#supplemental-methods">Methods</a> ·
   <a href="#evaluation">Results</a> ·
   <a href="#citation">Citation</a>
 </p>
@@ -198,6 +199,21 @@ and test cohorts are not distributed with the model.
   </a>
 </p>
 
+## Supplemental methods
+
+| Topic | Details | Section in supplement |
+| --- | --- | :---: |
+| [Data and preprocessing](docs/data_and_preprocessing.md) | Cohort composition, excluded protocols, DICOM conversion, normalization, and augmentation | 2 |
+| [Report refinement and prompts](docs/prompts.md) | Report linkage, CT and MRI eligibility, prompt templates, worked examples, and JSON fields | 3 |
+| [Model and training](docs/model_and_training.md) | Architecture, initialization, training schedule, checkpoint selection, and hardware | 1, 4 |
+| [Encoder evaluation](docs/encoder_evaluation.md) | Checkpoints, dataset splits, zero-shot prompts, linear probes, and bootstrap intervals | 5 |
+| [Comparator evaluation](docs/comparator_evaluation.md) | Report generation settings for each model, including image processing and decoding | 6 |
+| [Report labeling and reader study](docs/labeler_and_reader_study.md) | Label validation, Grad-CAM overlays, reader randomization, and paired analyses | 7–9 |
+
+We used the [two prompt templates](prompts/) to prepare training reports.
+At inference, [`generate_report()`](msk_llava.py) builds a separate prompt
+from the protocol labels supplied with the images.
+
 ## Evaluation
 
 We evaluated report-derived fracture detection on internal and external test
@@ -246,6 +262,8 @@ msk-llava/
 ├── requirements.txt
 ├── README.md
 ├── assets/readme/     # Model overview and training figures
+├── docs/              # Supplemental methods
+├── prompts/           # Report standardization and refinement templates
 ├── images/
 │   ├── example1/      # Foot
 │   ├── example2/      # Knee
